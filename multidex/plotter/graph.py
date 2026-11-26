@@ -643,6 +643,34 @@ def make_mspec_browse_image_components(mspec: "MSpec", static_image_url):
     return html.Div(children=image_div_children)
 
 
+def make_pspec_browse_image_components(pspec: "PSpec", static_image_url):
+    """
+    PSpec object, size factor (viewport units), image directory ->
+    pair of dash html.Img components containing the spectrum-reduced
+    images associated with that object, pathed to the assets image
+    route defined in the live app instance -- hack to only show the
+    left context image
+    """
+    image_div_children = []
+    images = literal_eval(pspec.images)
+    side = "left"
+    eye_image = images.get("left")
+    if eye_image is None:
+        side = "right" # try right eye if left is missing
+        eye_image = images.get("right")
+    if eye_image is None:
+        eye_image = "missing.jpg"
+    filename = static_image_url + eye_image
+    image_div_children.append(
+        html.Img(
+            src=filename,
+            style={"maxWidth": "100%", "maxHeight": "100%"},
+            id=f"spec-image-{side}",
+        )
+    )
+    return html.Div(children=image_div_children)
+
+
 # TODO: assess whether this hack remains in, assess goodness of display in
 #  new layout
 def make_zspec_browse_image_components(

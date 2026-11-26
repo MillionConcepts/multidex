@@ -66,6 +66,7 @@ from multidex.plotter.graph import (
     handle_graph_search,
     make_cspec_browse_image_components,
     make_zspec_browse_image_components,
+    make_pspec_browse_image_components,
     make_mspec_browse_image_components,
     pretty_print_search_params,
     spectrum_from_graph_event,
@@ -720,6 +721,10 @@ def update_spectrum_images(
     if spec_model.instrument == "ZCAM":
         return make_zspec_browse_image_components(
             spectrum, image_directory, static_image_url
+        )
+    if spec_model.instrument == "PCAM":
+        return make_pspec_browse_image_components(
+            spectrum, static_image_url
         )
     return make_mspec_browse_image_components(spectrum, static_image_url)
 
