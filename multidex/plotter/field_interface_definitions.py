@@ -61,8 +61,7 @@ QUALITATIVE_METADATA_FIELDS = (
     # supercam
     "red_rows",
     "powerfail",
-    "tdb_name",
-    "description" # MER pancam only for now
+    "tdb_name"
 )
 
 # metadata fields we should treat as quantitative / continuous

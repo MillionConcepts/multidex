@@ -201,7 +201,6 @@ class Migration(migrations.Migration):
                 ('left_column', models.FloatField(blank=True, db_index=True, null=True, verbose_name='ROI centroid: left column')),
                 ('right_lines', models.FloatField(blank=True, db_index=True, null=True, verbose_name='total lines in right-eye image')),
                 ('left_lines', models.FloatField(blank=True, db_index=True, null=True, verbose_name='total lines in left-eye image')),
-                ('description', models.CharField(blank=True, db_index=True, max_length=250, null=True, verbose_name='ROI description')),
                 ('tau', models.FloatField(blank=True, db_index=True, null=True, verbose_name='Tau')),
                 ('l7', models.FloatField(blank=True, db_index=True, null=True, verbose_name='l7 mean')),
                 ('l7_std', models.FloatField(blank=True, db_index=True, null=True, verbose_name='l7 stdev')),

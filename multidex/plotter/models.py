@@ -150,7 +150,6 @@ class PSpec(XSpec):
     left_column = models.FloatField("ROI centroid: left column", **B_N_I)
     right_lines = models.FloatField("total lines in right-eye image", **B_N_I)
     left_lines = models.FloatField("total lines in left-eye image", **B_N_I)
-    description = models.CharField("ROI description", max_length=250, **B_N_I)
 
     tau = models.FloatField("Tau", **B_N_I)
     instrument = "PCAM"
