@@ -89,6 +89,16 @@ export class DataSet {
         abstract_method("DataSet.place_data");
     }
 
+    /** Called once when the plot pane is first being constructed.
+     *  Return a list of any additional control elements (besides the
+     *  toolbar) you want to have associated with the pane.  If you
+     *  need no additional controls, you don't need to implement this
+     *  method.
+     */
+    extra_controls() {
+        return [];
+    }
+
     /** Called when one or more points of your data set become
      *  selected.  (If your pane never selects anything, you don't
      *  need to implement this method.)  PLOT is the DOM node for

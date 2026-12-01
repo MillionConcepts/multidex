@@ -5,11 +5,13 @@ import BrowseImageViewer from "plotter/browse-images";
 import PlotPane from "plotter/plotpane";
 import MainDataSet from "plotter/maindataset";
 import ReflDataSet from "plotter/refldataset";
+import MainMenu from "plotter/mainmenu";
 
 /** Application global state. */
 class PlotterState {
     constructor() {
         this.panes = {
+            topmenu: null,
             main: null,
             reflectance: null,
             browse: null,
@@ -56,13 +58,24 @@ class PlotterState {
             this.on_main_axis_change.bind(this),
         );
 
-        // temporary, the menu bar should be a real pane object
-        document.getElementById("menubar").replaceChildren(
-            this.data.main.axis_selector("x"),
-            this.data.main.axis_selector("y"),
-            // this.data.main.axis_selector("m"), // marker scales are todo
-        );
+        // temporary, mockup controls
+        let show_mockups = document.getElementById("show-mockups");
+        if (show_mockups.checked) {
+            document.body.classList.add("mockups-visible");
+        } else {
+            document.body.classList.remove("mockups-visible");
+        }
+        show_mockups.addEventListener(
+            "click",
+            (e) => {
+                if (e.target.checked) {
+                    document.body.classList.add("mockups-visible");
+                } else {
+                    document.body.classList.remove("mockups-visible");
+                }
+            });
 
+        this.panes.topmenu = new MainMenu(document.getElementById("top-menu"));
         this.panes.browse = new BrowseImageViewer(
             document.getElementById("browse-image-container"),
             colspecs,

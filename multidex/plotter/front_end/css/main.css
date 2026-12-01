@@ -76,7 +76,9 @@ body {
 }
 
 .controls-box {
+    display: flex;
     justify-content: end;
+    gap: 1rem;
 }
 .plot-box {
     flex: auto;
@@ -87,7 +89,7 @@ body {
     text-align: center;
 }
 
-nav#menubar {
+nav#top-menu {
     grid-area: menu;
     display: flex;
     align-items: stretch;
@@ -97,6 +99,22 @@ nav#menubar {
     gap: 2rem;
     padding: 1rem 0 1rem 1rem;
 }
+#dataset {
+    font-size: 18px;
+    font-weight: bold;
+    font-style: italic;
+}
+.menu-block {
+    display: flex;
+    align-items: stretch;
+    flex-direction: row;
+    gap: 1rem;
+}
+.menu-button-stack {
+    display: flex;
+    align-items: stretch;
+    flex-direction: column;
+}
 
 footer {
     grid-area: foot;
@@ -104,6 +122,7 @@ footer {
     align-items: center;
     flex-direction: row;
     padding: 0.5rem;
+    gap: 4rem;
 }
 
 /* per-element formatting */
@@ -131,6 +150,10 @@ legend {
     font-style: italic;
     color: light-dark(rgb(77, 77, 77), rgb(178, 178, 178));
 }
+
+/* mock controls */
+.mock { visibility: hidden; }
+body.mockups-visible .mock { visibility: visible; }
 
 /* menus */
 

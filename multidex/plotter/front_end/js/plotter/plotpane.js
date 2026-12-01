@@ -695,8 +695,9 @@ export class PlotPane {
 
     /** Construct the HTML structure for the plot's toolbar. */
     #h_plot_controls() {
-        return h("plot-toolbar", {
-            "class": "controls-box",
+        // additional controls go to the left of the base toolbar
+        let controls = this.#dataset.extra_controls() ?? [];
+        controls.push(h("plot-toolbar", {
             "disabled": "disabled",
             "buttons": this.tools,
             "ontoolTriggered": (e) => {
@@ -736,7 +737,8 @@ export class PlotPane {
                     );
                 }
             },
-        });
+        }));
+        return h("nav", { "class": "controls-box" }, controls);
     }
 
     /** Construct the SVG structure of an actual plot.  Should only be

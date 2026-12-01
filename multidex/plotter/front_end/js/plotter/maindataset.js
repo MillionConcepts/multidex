@@ -177,6 +177,17 @@ export class MainDataSet extends DataSet {
     // Axis controls
     //
 
+    extra_controls() {
+        return [
+            this.#palette_selector(),
+            this.#shape_selector(),
+            this.#opacity_selector(),
+            this.#axis_selector("x"),
+            this.#axis_selector("y"),
+            this.#axis_selector("m"),
+        ];
+    }
+
     // Generate the label for axis AXIS.
     axis_label(axis) {
         // This returns a lambda because columns[axis] can change, so
@@ -186,12 +197,12 @@ export class MainDataSet extends DataSet {
 
     // Generate a menu for choosing what column of the data set is
     // displayed on axis AXIS.
-    axis_selector(axis) {
+    #axis_selector(axis) {
         let select_id = "axis-menu-main-"+axis;
         let select = h(
             "select",
             {
-                "class": "axis-menu",
+                "class": "plot-menu",
                 "id": select_id,
                 "onchange": (e) => this.#axis_selector_onchange(axis, e),
             },
@@ -208,6 +219,66 @@ export class MainDataSet extends DataSet {
             "label", { "for": select_id }, [ `${axis} axis: ` ]
         );
         return h("div", { "class": "labeled-menu", }, label, select);
+    }
+
+    // Generate a control for selecting the color palette for the markers.
+    #palette_selector() {
+        let select_id = "palette-menu-main";
+        let select = h(
+            "select",
+            {
+                "class": "plot-menu",
+                "id": select_id,
+            },
+            [ "Set1", "Set2", "Set3",
+              "Pastel1", "Pastel2",
+              "Dark2", "Accent", "Paired"
+            ].map(
+                (pal) => h("option", { value: pal }, [ pal ])
+            )
+        );
+        let label = h(
+            "label", { "for": select_id }, [ `Marker color palette: ` ]
+        );
+        return h("div", { "class": "labeled-menu mock", }, label, select);
+    }
+    #shape_selector() {
+        let select_id = "shape-menu-main";
+        let select = h(
+            "select",
+            {
+                "class": "plot-menu",
+                "id": select_id,
+            },
+            [
+                "circle", "square", "triangle up", "triangle down",
+                "diamond", "star", "plus", "x", "asterisk",
+            ].map(
+                (pal) => h("option", { value: pal }, [ pal ])
+            )
+        );
+        let label = h(
+            "label", { "for": select_id }, [ `Marker shape: ` ]
+        );
+        return h("div", { "class": "labeled-menu mock", }, label, select);
+    }
+    #opacity_selector() {
+        let field_id = "opacity-control-main";
+        let field = h(
+            "input",
+            {
+                "class": "plot-menu",
+                "id": field_id,
+                "type": "range",
+                "value": 100,
+                "min": 0,
+                "max": 100,
+            },
+        );
+        let label = h(
+            "label", { "for": field_id }, [ `Marker opacity: ` ]
+        );
+        return h("div", { "class": "labeled-menu mock", }, label, field);
     }
 
     // Event handler called when the column for AXIS is changed.
