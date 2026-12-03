@@ -85,8 +85,6 @@ class PlotterState {
             dataset: this.data.main,
             container: document.getElementById("main-plot-container"),
             plot_title: "Observations",
-            tools: "select-one zoom-box pan | zoom-plus zoom-minus autoscale",
-            autoselect_tool: "select-one",
             x_label: this.data.main.axis_label("x"),
             y_label: this.data.main.axis_label("y"),
         });

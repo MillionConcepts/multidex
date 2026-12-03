@@ -1,4 +1,5 @@
 import { h } from "hscrpt";
+import { h_action_palette, h_selectable_palette } from "toolbar";
 import { h_g, h_polyline, h_circle, h_path } from "plotter/plotpane";
 import DataSet from "plotter/dataset";
 import { set_attrs } from "js-utilz";
@@ -61,6 +62,13 @@ export class ReflDataSet extends DataSet {
         for (let rl of plot.getElementsByClassName("refl-line")) {
             this.#place_refl_line(rl);
         }
+    }
+
+    controls() {
+        return [
+            h_selectable_palette(["zoom-box", "pan"]),
+            h_action_palette(["zoom-plus", "zoom-minus", "autoscale"]),
+        ];
     }
 
     #h_refl_line(group) {

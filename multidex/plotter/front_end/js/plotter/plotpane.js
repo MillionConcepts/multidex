@@ -1,6 +1,5 @@
 import { deepfreeze, set_attrs } from "js-utilz";
 import { h } from "hscrpt";
-import { PlotToolbarElement } from "toolbar";
 import { SIZE_TRACKER } from "plotter/size-tracker";
 
 // slightly less typing and visual clutter
@@ -37,18 +36,6 @@ const DEF = deepfreeze({
 
     // Side to draw the y-axis furniture on
     y_side: "left",
-
-    // Toolbar tools to include, as a string holding a space-separated
-    // list of icon names.  See `PlotPane.#check_tools_option` for the
-    // set of tools that PlotPane knows what to do with.  A vertical
-    // bar as a list entry means "put a gap here in the toolbar".
-    // This has to pass through an HTML attribute and therefore cannot
-    // be a list.
-    tools: "zoom-box pan | zoom-plus zoom-minus autoscale",
-
-    // If this is not null, the tool it names will be automatically
-    // selected when the plot loads.
-    autoselect_tool: null,
 
     // In messages about loading data, this can be changed to a more
     // specific word than "data".
@@ -123,8 +110,6 @@ export class PlotPane {
         for (let option of Object.keys(DEF)) {
             this[option] = options[option] ?? DEF[option];
         }
-
-        this.#check_tools_option();
 
         let plot_box = h("div", {
             "class": "plot-box no-plot",
@@ -592,8 +577,9 @@ export class PlotPane {
         let controls = this.#container.querySelector(":scope .controls-box");
         let plot_box = this.#container.querySelector(":scope .plot-box");
 
-        controls.disabled = true;
         this.#on_deselect_tools();
+        controls.disabled = true;
+        this.#dataset.controls_disabled(true, controls);
 
         plot_box.classList.add("loading");
         plot_box.classList.remove("load-error");
@@ -625,11 +611,7 @@ export class PlotPane {
 
         plot_box.classList.remove("loading");
         controls.disabled = false;
-        if (this.autoselect_tool != null) {
-            controls.dispatchEvent(new CustomEvent("activateButton", {
-                detail: this.autoselect_tool,
-            }));
-        }
+        this.#dataset.controls_disabled(false, controls);
         this.autoscale();
     }
 
@@ -639,9 +621,10 @@ export class PlotPane {
      */
     clear() {
         let controls = this.#container.querySelector(":scope .controls-box");
-        controls.disabled = true;
-        this.#on_deselect_tools();
 
+        this.#on_deselect_tools();
+        controls.disabled = true;
+        this.#dataset.controls_disabled(true, controls);
         this.#dataset.clear_data();
 
         let plot_box = this.#container.querySelector(":scope .plot-box");
@@ -670,55 +653,37 @@ export class PlotPane {
         }
     }
 
-    /** Check the setting of the `tools` option to the constructor
-     *  for any tools we don't implement.
-     */
-    #check_tools_option() {
-        let bad_tools = [];
-        for (let tool of this.tools.split(/\s+/)) {
-            switch (tool) {
-            case "|":  // visual gap between tools
-            case "autoscale":
-            case "pan":
-            case "select-one":
-            case "zoom-box":
-            case "zoom-minus":
-            case "zoom-plus":
-                continue;
-            default:
-                bad_tools.push(tool);
-            }
-        }
-        if (bad_tools.length > 0)
-            throw new Error("unimplemented tools: " + bad_tools.join(" "));
-    }
-
     /** Construct the HTML structure for the plot's toolbar. */
     #h_plot_controls() {
-        // additional controls go to the left of the base toolbar
-        let controls = this.#dataset.extra_controls() ?? [];
-        controls.push(h("plot-toolbar", {
-            "disabled": "disabled",
-            "buttons": this.tools,
-            "ontoolTriggered": (e) => {
-                let action = e.detail.triggered;
-                switch (action) {
+        // the dataset has total control over the contents of the
+        // controls box, but we attach event handlers to the box's
+        // container that recognize certain controls and map them to
+        // stock actions
+        return h("fieldset", {
+            class: "controls-box",
+            disabled: "disabled",
+            onclick: (e) => {
+                let tool = e.target.dataset.tool;
+                switch (tool) {
+                case null:
+                case undefined:
+                    return;
                 case "zoom-plus":  this.#on_trigger_zoom_plus();  return;
                 case "zoom-minus": this.#on_trigger_zoom_minus(); return;
                 case "autoscale":  this.autoscale();  return;
                 default:
                     console.error(
-                        `trigger event for unregistered action ${action}`
+                        `trigger event for unregistered action ${tool}`
                     );
                 }
             },
-            "ontoolSelected": (e) => {
-                if (e.detail.previous != null) {
+            onpaletteSelect: (e) => {
+                if (e.detail.prev != null) {
                     this.#on_deselect_tools();
                 }
 
-                let tool = e.detail.selected;
-                switch(tool) {
+                let tool = e.detail.tool;
+                switch(tool.dataset.tool) {
                 case null:
                 case undefined:
                     return;
@@ -737,8 +702,7 @@ export class PlotPane {
                     );
                 }
             },
-        }));
-        return h("nav", { "class": "controls-box" }, controls);
+        }, this.#dataset.controls() ?? []);
     }
 
     /** Construct the SVG structure of an actual plot.  Should only be
@@ -783,15 +747,16 @@ export class PlotPane {
      *  the entire SVG structure from scratch.
      */
     #after_rescale() {
-        let controls_box = this.#container.querySelector(":scope .controls-box");
-        if (this.#dataset.can_zoom_out()) {
-            controls_box.dispatchEvent(new CustomEvent(
-                "enableButton", { detail: ["pan", "zoom-minus", "autoscale"] }
-            ));
-        } else {
-            controls_box.dispatchEvent(new CustomEvent(
-                "disableButton", { detail: ["pan", "zoom-minus", "autoscale"] }
-            ));
+        // some of the plot zoom and pan tools are useless (they do nothing)
+        // when the scale is zoomed out as far as it can go; visually mark
+        // those tools as disabled when they're useless
+        let at_autoscale = !this.#dataset.can_zoom_out();
+        for (let tool of this.#container.querySelectorAll(
+            ":scope .controls-box .tool-button"
+        )) {
+            if (/^(?:pan|zoom-minus|autoscale)$/.test(tool.dataset.tool)) {
+                tool.disabled = at_autoscale;
+            }
         }
 
         let plot_box = this.#container.querySelector(":scope .plot-box");

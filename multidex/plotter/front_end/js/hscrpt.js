@@ -8,8 +8,9 @@
 const SVG_NS = "http://www.w3.org/2000/svg";
 const MML_NS = "http://www.w3.org/1998/Math/MathML";
 
-// This table should list *only* elements that exist in either SVG or
-// MathML, not also in HTML (e.g. <a> and <style> should not appear)
+// This table should list all tags that exist in either SVG or MathML,
+// and that do *not* also exist in HTML; e.g. <a> and <style> should
+// not appear.
 const TAG_NAMESPACES = Object.freeze({
     // SVG
     "animate":             SVG_NS,
@@ -131,17 +132,29 @@ function peek_properties(obj, props) {
 
 /** Combine all of the PROPS_ARGS, which should be key-value
  *  dictionaries (i.e. plain objects whose properties all have string
- *  keys) into a single key-value dict.  As a special case. if the very
- *  first argument is a string, that is shorthand for { "class": "..." }.
- *  Besides that special case, null/undefined arguments are ignored,
- *  all other non-object types throw an error.
+ *  keys) into a single key-value dict.
+ *
+ *  As a special case, setting `class` or `className` actually
+ *  populates the `classList` property with an array of the
+ *  space-separated tokens in the value, and if there are multiple
+ *  assignments to `class`, `className`, and/or `classList`, they are
+ *  merged instead of replacing each other.
+ *
+ *  As a further special case, if the very first argument is a string,
+ *  that is shorthand for { "class": "..." }.
+ *
+ *  Besides the special case for a string as the very first argument,
+ *  null/undefined arguments are ignored, all other non-object types
+ *  throw an error.
  */
 export function merge_props(...props_args) {
     let merged = {};
+    let mergedClasses = new Set();
     if (typeof props_args[0] === "string") {
-        let classes = props_args.shift();
-        if (classes !== classes !== "")
-            merged["class"] = classes;
+        if (props_args[0] === "")
+            props_args[0] = null;
+        else
+            props_args[0] = { "class": props_args[0] };
     }
     for (let props of props_args) {
         if (props == null) continue;
@@ -149,21 +162,29 @@ export function merge_props(...props_args) {
             throw new Error("bad argument to merge_props: not a dict");
 
         for (let [prop, val] of Object.entries(props)) {
-            merged[prop] = val;
+            if (prop === "class" || prop === "className") {
+                for (let cls of val.split(/\s+/))
+                    mergedClasses.add(cls);
+            } else if (prop === "classList") {
+                for (let cls of val)
+                    mergedClasses.add(cls);
+            } else {
+                merged[prop] = val;
+            }
         }
     }
+    if (mergedClasses.size > 0)
+        merged.classList = Array.from(mergedClasses);
     return merged;
 }
 
-/** Break up ...ARGS as ["CLASSES"], [PROPS...], [CHILDREN...]
+/** Break up ...ARGS as [PROPS...], [CHILDREN...]
  *  as follows:
  *
  *  1. All arguments which are either null or undefined are discarded.
  *
- *  2. If the very first (remaining) argument is a string, it is
- *     "CLASSES".  If it is the *empty* string, it is discarded,
- *     otherwise it is rewritten as { "class": "CLASSES" } and becomes
- *     the first element of PROPS.
+ *  2. If the very first (remaining) argument is a string, it
+ *     becomes the first element of PROPS.
  *
  *  3. PROPS is the initial sequence of (remaining) arguments which
  *     are all plain objects (typeof === "object" but not a Node,
@@ -185,9 +206,7 @@ export function split_props_and_children(...args) {
         if (maybe_classes) {
             maybe_classes = false;
             if (typeof arg === "string") {
-                if (arg !== "") {
-                    props.push({ "class": arg });
-                }
+                props.push(arg);
                 continue;
             }
         }
@@ -241,8 +260,10 @@ function annotate(element, notes) {
         } else if (prefix === "attr-") {
             element.setAttribute(key, val);
         } else if (key === "class" || key === "className") {
-            // element.className is read-only on svg elements
-            element.classList.value = val;
+            // should have been dealt with by merge_props
+            throw new Error(`${key} shouldn't get to hscrpt.annotate`);
+        } else if (key === "classList") {
+            element.classList.add(...val);
         } else if (key === "is" || key === "customElementRegistry") {
             // these are options to createElementNS and were already
             // handled in h(); do nothing here
@@ -344,7 +365,6 @@ function add_children(element, children) {
     add_child(children);
 }
 
-
 /** h(tag, notes..., children...) -> HTMLElement
  *
  * Constructs an HTML element.
@@ -375,9 +395,9 @@ function add_children(element, children) {
  *                    options for document.createElementNS.  They do not set
  *                    properties on the element after creation.
  *
- *                 2. The keys "class" and "className" actually set
- *                    element.classList.value.  (If you supply both,
- *                    which one wins is unspecified.)
+ *                 2. The keys "class", "className", and "classList" are all
+ *                    understood as supplying lists of class tokens, which
+ *                    are merged together and set (always via element.classList).
  *
  *                 3. Keys beginning with "data-" set properties of
  *                    element.dataset, with the leading "data-" removed.
@@ -395,7 +415,11 @@ function add_children(element, children) {
  *                    with the leading "attr-" removed; e.g. "href" will first
  *                    try to set a property named "href", falling back to
  *                    setAttribute if that fails, but "attr-href" will only
- *                    call element.setAttribute("href", value).
+ *                    call element.setAttribute("href", value).  Special cases
+ *                    1 through 4 above are not recognized in this context,
+ *                    e.g. "attr-onclick" will set the deprecated "onclick"
+ *                    HTML attribute (which has a different effect from setting
+ *                    the "onclick" *property*).
  *
  *                 As an extra special case, if the very first note is a bare
  *                 string, that is shorthand for { "class": "..." }.  If you

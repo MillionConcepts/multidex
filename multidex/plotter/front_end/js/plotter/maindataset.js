@@ -1,4 +1,5 @@
 import { h } from "hscrpt";
+import { h_action_palette, h_selectable_palette } from "toolbar";
 import { h_circle } from "plotter/plotpane";
 import DataSet from "plotter/dataset";
 import { set_attrs } from "js-utilz";
@@ -177,15 +178,40 @@ export class MainDataSet extends DataSet {
     // Axis controls
     //
 
-    extra_controls() {
+    controls() {
         return [
-            this.#palette_selector(),
-            this.#shape_selector(),
-            this.#opacity_selector(),
-            this.#axis_selector("x"),
-            this.#axis_selector("y"),
-            this.#axis_selector("m"),
+            this.#axis_selector("x", true),
+            this.#axis_selector("y", true),
+            h("fieldset", [
+                h("legend", ["Markers"]),
+                this.#axis_selector("m", false),
+                this.#palette_selector(),
+                this.#shape_selector(),
+                this.#opacity_selector(),
+            ]),
+            h_selectable_palette(["select-one", "zoom-box", "pan"]),
+            h_action_palette(["zoom-plus", "zoom-minus", "autoscale"]),
         ];
+    }
+
+    controls_disabled(disabled, controls) {
+        if (disabled)
+            return;
+
+        // select the "select-one" tool by default whenever the
+        // main plot controls become enabled
+        let buttons = controls.querySelectorAll(":scope button.tool-button-selectable");
+        let select_one = null;
+        for (let btn of buttons) {
+            if (btn.classList.contains("selected"))
+                // there is already a selected palette tool, don't change that
+                return;
+            if (btn.dataset.tool === "select-one") {
+                select_one = btn;
+            }
+        }
+        if (select_one != null)
+            select_one.click();
     }
 
     // Generate the label for axis AXIS.
@@ -197,7 +223,7 @@ export class MainDataSet extends DataSet {
 
     // Generate a menu for choosing what column of the data set is
     // displayed on axis AXIS.
-    #axis_selector(axis) {
+    #axis_selector(axis, labeled) {
         let select_id = "axis-menu-main-"+axis;
         let select = h(
             "select",
@@ -215,6 +241,8 @@ export class MainDataSet extends DataSet {
                     return h("option", attrs, [col]);
                 })
         );
+        if (!labeled)
+            return select;
         let label = h(
             "label", { "for": select_id }, [ `${axis} axis: ` ]
         );
@@ -238,7 +266,7 @@ export class MainDataSet extends DataSet {
             )
         );
         let label = h(
-            "label", { "for": select_id }, [ `Marker color palette: ` ]
+            "label", { "for": select_id }, [ `Color palette: ` ]
         );
         return h("div", { "class": "labeled-menu mock", }, label, select);
     }
@@ -258,7 +286,7 @@ export class MainDataSet extends DataSet {
             )
         );
         let label = h(
-            "label", { "for": select_id }, [ `Marker shape: ` ]
+            "label", { "for": select_id }, [ `Shape: ` ]
         );
         return h("div", { "class": "labeled-menu mock", }, label, select);
     }
@@ -276,7 +304,7 @@ export class MainDataSet extends DataSet {
             },
         );
         let label = h(
-            "label", { "for": field_id }, [ `Marker opacity: ` ]
+            "label", { "for": field_id }, [ `Opacity: ` ]
         );
         return h("div", { "class": "labeled-menu mock", }, label, field);
     }

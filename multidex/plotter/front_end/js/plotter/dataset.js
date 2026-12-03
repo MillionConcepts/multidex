@@ -90,13 +90,32 @@ export class DataSet {
     }
 
     /** Called once when the plot pane is first being constructed.
-     *  Return a list of any additional control elements (besides the
-     *  toolbar) you want to have associated with the pane.  If you
-     *  need no additional controls, you don't need to implement this
-     *  method.
+     *  Return a list of control elements you want to have associated
+     *  with the pane.  They will be wrapped in a <fieldset
+     *  class="controls-box">.
+     *
+     *  The PlotPane understands the "select-one", "zoom-box", "pan",
+     *  "zoom-plus", "zoom-minus", and "autoscale" toolbar tools (see
+     *  toolbars.js and toolbar-icons.js) and will take responsibility
+     *  for them if they are present.
      */
-    extra_controls() {
+    controls() {
+        // by default, no controls
         return [];
+    }
+
+    /** Called whenever the plot pane's controls are enabled or disabled.
+     *  This can be used, for instance, to select a plot-manipulation tool
+     *  by default.
+     *
+     *  DISABLED will be a boolean which is true if the controls are
+     *  now disabled, false if they are now enabled (it's active low
+     *  so its sense agrees with the HTML "disabled" attribute).
+     *
+     *  CONTROLS will be the <fieldset> element wrapping all the controls.
+     */
+    controls_disabled(disabled, controls) {
+        // by default, do nothing
     }
 
     /** Called when one or more points of your data set become

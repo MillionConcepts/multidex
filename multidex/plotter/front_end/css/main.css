@@ -145,6 +145,10 @@ legend {
     color: light-dark(rgb(77, 77, 77), rgb(178, 178, 178));
 }
 
+fieldset fieldset legend {
+    font-size: 1rem;
+}
+
 .no-plot {
     font-size: 2rem;
     font-style: italic;

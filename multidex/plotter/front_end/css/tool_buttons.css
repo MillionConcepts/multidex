@@ -1,0 +1,53 @@
+.tool-palette {
+    display: flex;
+    flex-direction: row;
+}
+.tool-button {
+    display: flex;
+    padding: .3rem;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    background: transparent;
+    border-color: light-dark(#aaa, #555);
+    border-style: solid;
+    border-width: 1px 0 1px 1px;
+    border-radius: 0;
+    position: relative;  /* make this an abspos container */
+}
+.tool-button:last-child {
+    border-right-width: 1px;
+}
+.tool-button:hover {
+    background: light-dark(rgb(0,0,0,.2), rgb(255, 255, 255, .2))
+}
+.tool-button:active {
+    background: light-dark(rgb(0,0,0,.4), rgb(255, 255, 255, .4));
+}
+.tool-button:disabled:hover, .tool-button:disabled:active {
+    background: transparent;
+}
+
+.tool-button > *, .tool-button > * > * {
+    pointer-events: none;
+}
+
+.tool-icon {
+    width: 1.4rem;
+    height: 1.4rem;
+    fill: light-dark(#444, #bbb);
+}
+
+.tool-button.selected {
+    background: light-dark(#444, #bbb);
+}
+.tool-button.selected > .tool-icon {
+    fill: light-dark(#ddd, #222);
+}
+.tool-button:disabled > .tool-icon {
+    fill: light-dark(#aaa, #555);
+}
+
+/* tooltips are TODO */
+.tool-label { display: none }
