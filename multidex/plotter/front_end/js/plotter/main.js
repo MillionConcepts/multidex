@@ -85,16 +85,12 @@ class PlotterState {
             dataset: this.data.main,
             container: document.getElementById("main-plot-container"),
             plot_title: "Observations",
-            x_label: this.data.main.axis_label("x"),
-            y_label: this.data.main.axis_label("y"),
         });
         this.panes.reflectance = new PlotPane({
             id: "refl-plot",
             dataset: this.data.reflectance,
             container: document.getElementById("refl-plot-container"),
             plot_title: "Reflectance of selected ROIs",
-            x_label: "Wavelength (nm)",
-            y_label: "Reflectance",
             y_side: "right",
             no_data: () => h("p", ["Select observations to see spectra"]),
         });

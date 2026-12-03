@@ -17,20 +17,6 @@ const DEF = deepfreeze({
     // Title for the entire plot
     plot_title: "",
 
-    // Label for the X-axis.  This can be nullish, a string, or a function
-    // that returns one of those things.  If it is a function, it will get
-    // a chance to change the axis label every time the plot is rerendered,
-    // which happens more often han you might think.
-    //
-    // If the resolved value (i.e. after calling the function, if necessary)
-    // is nullish or the empty string, there will not be any <text
-    // class="axis-label"> element for the X-axis and no space will be
-    // allocated for the axis label.
-    x_label: "",
-
-    // Label for the Y-axis.  Same rules apply as for the X-axis.
-    y_label: "",
-
     // Side to draw the x-axis furniture on
     x_side: "bottom",
 
@@ -97,7 +83,7 @@ export class PlotPane {
      *
      * OPTIONS may also contain any item seen in the DEF table (above) to
      * override the default for that option.  You will almost certainly want
-     * to set the "plot_title", "x_label", and "y_label" keys.
+     * to set the "plot_title" tag.
      */
     constructor(options) {
         options ??= {};
@@ -725,10 +711,10 @@ export class PlotPane {
             h("g", { "class": "main-layer" }, [
                 h_axis(this.x_side,
                        { tick_vals: x_tick_vals, tick_labels: true,
-                         label: this.x_label }),
+                         label: this.#dataset.axis_label("x") }),
                 h_axis(this.y_side,
                        { tick_vals: y_tick_vals, tick_labels: true,
-                         label: this.y_label }),
+                         label: this.#dataset.axis_label("y") }),
                 h_grid("x", x_tick_vals),
                 h_grid("y", y_tick_vals),
                 h("g", { "attr-clip-path": `url(#${this.bounds_id})` },

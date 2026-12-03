@@ -64,6 +64,14 @@ export class ReflDataSet extends DataSet {
         }
     }
 
+    axis_label(axis) {
+        if (axis === "x")
+            return "Wavelength (nm)";
+        if (axis === "y")
+            return "Reflectance";
+        return "";
+    }
+
     controls() {
         return [
             h_selectable_palette(["zoom-box", "pan"]),

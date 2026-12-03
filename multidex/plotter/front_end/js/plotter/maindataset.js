@@ -216,9 +216,12 @@ export class MainDataSet extends DataSet {
 
     // Generate the label for axis AXIS.
     axis_label(axis) {
-        // This returns a lambda because columns[axis] can change, so
-        // we want PlotPane to check for a change on every repaint.
-        return () => this.columns[axis];
+        if (axis === "x" || axis === "y") {
+            // This returns a lambda because columns[axis] can change, so
+            // we want PlotPane to check for a change on every repaint.
+            return () => this.columns[axis];
+        }
+        return "";
     }
 
     // Generate a menu for choosing what column of the data set is

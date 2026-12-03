@@ -89,6 +89,28 @@ export class DataSet {
         abstract_method("DataSet.place_data");
     }
 
+    /** Called once for each axis when the plot pane is first being
+     *  constructed: the AXIS argument will be either "x" or "y".
+     *
+     *  Return the axis label for the requested axis; this can be
+     *  nullish, a string, or a function that returns one of those
+     *  things.  If it is a function, it will get a chance to change
+     *  the axis label every time the plot is rerendered, which
+     *  happens more often than you might think.
+     *
+     *  If the resolved value (i.e. after calling the function, if
+     *  necessary) is nullish or the empty string, there will not be
+     *  any <text class="axis-label"> element for the X-axis and no
+     *  space will be allocated for the axis label.
+     *
+     *  In future the set of possible axes might be enlarged; return
+     *  either a nullish value, or the empty string, for any AXIS
+     *  argument you don't recognize.
+     */
+    axis_label(axis) {
+        return "";
+    }
+
     /** Called once when the plot pane is first being constructed.
      *  Return a list of control elements you want to have associated
      *  with the pane.  They will be wrapped in a <fieldset
