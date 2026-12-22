@@ -134,3 +134,17 @@ export function h_selectable_palette(icons, onselect, ...extra_attrs) {
         (icon) => h_action_tool(icon, "tool-button-selectable")
     ));
 }
+
+/** A control knob of some kind with an associated label.
+ *  Caller is responsible for defining what the knob actually _is_; this
+ *  just handles putting it in a wrapper <div> together with its <label>.
+ *
+ *  The ID argument must be unique in the entire application.
+ */
+export function h_labeled_knob(id, label_text, knob) {
+    knob.id = id;
+    return h("div", "labeled-knob", [
+        h("label", { "for": id }, [ label_text ]),
+        knob,
+    ]);
+}

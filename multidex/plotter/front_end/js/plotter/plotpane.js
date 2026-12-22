@@ -707,7 +707,10 @@ export class PlotPane {
             id: this.base_id,
             preserveAspectRatio: "none",
         }, [
-            h("defs", [h("clipPath", { "id": this.bounds_id }, [h_rect()])]),
+            h("defs", [
+                h("clipPath", { "id": this.bounds_id }, [h_rect()]),
+                this.#dataset.augment_defs(),
+            ]),
             h("g", { "class": "main-layer" }, [
                 h_axis(this.x_side,
                        { tick_vals: x_tick_vals, tick_labels: true,

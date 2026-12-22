@@ -9,6 +9,61 @@
     --midnight-ochre:  light-dark(rgba( 36,  28,   1, 1   ), rgba(219, 227, 253, 1   ));
     --invisible-pearl: light-dark(rgba(253, 253, 250, 1   ), rgba(  2,   2,   5, 1   ));
     --clean-parchment: light-dark(rgba(254, 252, 245, 1   ), rgba(  1,   3,  10, 1   ));
+
+    /* color palettes from https://tsitsul.in/blog/coloropt/ */
+    --ts-norm-blue:          #4053d3;
+    --ts-norm-yellow:        #ddb310;
+    --ts-norm-red:           #b51d14;
+    --ts-norm-lightblue:     #00beff;
+    --ts-norm-pink:          #fb49b0;
+    --ts-norm-green:         #00b25d;
+    --ts-norm-gray:          #cacaca;
+
+    --ts-large-yellow:       #ebac23;
+    --ts-large-lipstick:     #b80058;
+    --ts-large-azure:        #008cf9;
+    --ts-large-green:        #006e00;
+    --ts-large-caribbean:    #00bbad;
+    --ts-large-lavender:     #d163e6;
+    --ts-large-brown:        #b24502;
+    --ts-large-coral:        #ff9287;
+    --ts-large-indigo:       #5954d6;
+    --ts-large-turquoise:    #00c6f8;
+    --ts-large-olive:        #878500;
+    --ts-large-jade:         #00a76c;
+    --ts-large-gray:         #bdbdbd;
+
+    --ts-bright-yellow:      #efe645;
+    --ts-bright-pink:        #e935a1;
+    --ts-bright-lightblue:   #00e3ff;
+    --ts-bright-carrot:      #e1562c;
+    --ts-bright-neonblue:    #537eff;
+    --ts-bright-green:       #00cb85;
+    --ts-bright-gray:        #eeeeee;
+
+    --ts-dark-green:         #005900;
+    --ts-dark-blue:          #000078;
+    --ts-dark-brown:         #490d00;
+    --ts-dark-pink:          #8a034f;
+    --ts-dark-orient:        #005a8a;
+    --ts-dark-cola:          #443500;
+    --ts-dark-gray:          #585858;
+
+    --ts-fancy-fernfrond:    #56641a;
+    --ts-fancy-perfume:      #c0affb;
+    --ts-fancy-apricot:      #e6a176;
+    --ts-fancy-orient:       #00678a;
+    --ts-fancy-vinrouge:     #984464;
+    --ts-fancy-downy:        #5eccab;
+    --ts-fancy-gray:         #cdcdcd;
+
+    --ts-tarnish-plantation: #274d52;
+    --ts-tarnish-eunry:      #c7a2a6;
+    --ts-tarnish-battleship: #818b70;
+    --ts-tarnish-kabul:      #604e3c;
+    --ts-tarnish-balihai:    #8c9fb7;
+    --ts-tarnish-rum:        #796880;
+    --ts-tarnish-gray:       #c0c0c0;
 }
 
 * {
@@ -232,17 +287,25 @@ line.gridline-minor {
     stroke-width: 1px;
 }
 
-
 /* main plot data points */
-.obs-point {
-    r: 4px;
-    fill: light-dark(#444, #bbb);
-}
+.obs-point             { fill: light-dark(#444, #bbb)   }
+.obs-point.c-blue      { fill: var(--ts-norm-blue)      }
+.obs-point.c-yellow    { fill: var(--ts-norm-yellow)    }
+.obs-point.c-red       { fill: var(--ts-norm-red)       }
+.obs-point.c-lightblue { fill: var(--ts-norm-lightblue) }
+.obs-point.c-pink      { fill: var(--ts-norm-pink)      }
+.obs-point.c-green     { fill: var(--ts-norm-green)     }
 
 .obs-point.selected {
     stroke-width: 3px;
-    stroke: #2b2;
+    stroke: light-dark(#bbb, #444);
 }
+.obs-point.selected.c-blue      { stroke: var(--ts-bright-yellow)    }
+.obs-point.selected.c-yellow    { stroke: var(--ts-bright-lightblue) }
+.obs-point.selected.c-red       { stroke: var(--ts-bright-green)     }
+.obs-point.selected.c-lightblue { stroke: var(--ts-bright-carrot)    }
+.obs-point.selected.c-pink      { stroke: var(--ts-bright-neonblue)  }
+.obs-point.selected.c-green     { stroke: var(--ts-bright-pink)      }
 
 /* reflectance plot data points */
 circle.refl-dot {
@@ -255,6 +318,8 @@ path.refl-bar, polyline.refl-connline {
     stroke-width: 2px;
 }
 
+
+/* todo: combine this palette with the ones up top */
 g.rl-black   { --rl-group-color: light-dark(#444444, #bbbbbb) }
 g.rl-azure   { --rl-group-color: #80b1d3 }
 g.rl-cyan    { --rl-group-color: #8dd3c7 }
@@ -262,6 +327,7 @@ g.rl-green   { --rl-group-color: #4daf4a }
 g.rl-magenta { --rl-group-color: #f781bf }
 g.rl-orange  { --rl-group-color: #ff7f00 }
 g.rl-purple  { --rl-group-color: #984ea3 }
+
 
 
 /* browse images */

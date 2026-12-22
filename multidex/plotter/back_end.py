@@ -89,6 +89,16 @@ class Backend:
                     "meta": True,
                     "type": props.value_type.value
                 }
+            if columns[col]["type"] == "qual":
+                carray = self.dataset.column(col)
+                uniques = carray.unique().to_pylist()
+                if len(uniques) == carray.length():
+                    raise RuntimeError(f"{col} should maybe be IDENT")
+                else:
+                    uniques.sort()
+                    columns[col]["unique"] = uniques
+            else:
+                columns[col]["unique"] = []
 
         return web.Response(
             body = json.dumps(columns),

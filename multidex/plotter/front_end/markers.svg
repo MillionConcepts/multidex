@@ -1,0 +1,158 @@
+<?xml version="1.0"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="2.0"
+     width="780" height="120" viewBox="0 0 780 120">
+<!-- This file defines the marker symbols used by markers.js.  They
+     were taken originally from d3-shape, which is why the symbol
+     inventory is what it is.  Each is defined to have the same filled
+     area of 1296 arbitrary square units (chosen because this is the
+     square of 36, which is a highly composite number); filled area is
+     what human vision perceives as the linear size scale.  Each is
+     also centered within the same outer bounding box, so that setting
+     width= and height= on the <use> has the same effect no matter
+     what symbol it is.
+
+     Because browsers don't implement the `refX` and `refY` attributes
+     on <symbol> (see https://github.com/mdn/content/issues/40687 and
+     https://bugzilla.mozilla.org/show_bug.cgi?id=1372879 ; this
+     doesn't appear to have a tracking issue for Chrome) the x= and y=
+     attributes for each symbol <use> control placement of the upper
+     left-hand corner of the symbol, not its center.  (The correct
+     offset from center to corner is (-width/2, -height/2) where width
+     and height are those specified for the <use>, not the <symbol>.)
+
+     Each <use>, or a parent group, should also specify the fill color;
+     the symbols have none.
+  -->
+  <defs>
+    <!--
+       A = s² ⟹ s = √A
+       A = 1296 ⟹ s = 36
+      -->
+    <symbol id="■" width="80" height="80" viewBox="0 0 80 80">
+      <rect x="22" y="22" width="36" height="36"/>
+    </symbol>
+
+    <!--
+       A = π·r² ⟹ r = √A/√π
+       A = 1296 ⟹ s = 36/√π ≈ 20.3108(2500..)
+      -->
+    <symbol id="⬤" width="80" height="80" viewBox="0 0 80 80">
+      <circle cx="40" cy="40" r="20.3108"/>
+    </symbol>
+
+    <!--
+       the plus consists of five boxes:       □■□
+       thus A = 5s², where s is the side      ■■■
+       of one of the boxes, and we have       □■□
+       s = √A/√5
+       A = 1296 ⟹ s = 36/√5 ≈ 16.0996(893...)
+      -->
+    <symbol id="✚" width="80" height="80" viewBox="0 0 80 80">
+      <path d="M31.950155,15.850466 H48.049845 V31.950155 H64.149534
+               V48.049845 H48.049845 V64.149534 H31.950155 V48.049845
+               H15.850466 V31.950155 H31.950155 Z"/>
+    </symbol>
+
+    <!--
+       a lozenge has half of the area of a rectangle with the same
+       width and height (draw the enclosing rectangle to see that
+       each quadrant of the lozenge occupies exactly half of that
+       quadrant of the rectangle).  this lozenge has interior angles
+       of 75° and 105°, which corresponds to a ratio of height to
+       width of 1 : (√3 + √6 - √2 - 2)
+       A = 1296 ⟹ h ≈ 58.1202(2166...), w = 44.5972(146...)
+      -->
+    <symbol id="♦" width="80" height="80" viewBox="0 0 80 80">
+      <polygon points="40,10.939889 62.29861,40 40,69.060111 17.70139,40"/>
+    </symbol>
+
+    <!--
+       the area of an equilateral triangle with side length s is
+       A = (s²√3)/4 ⟹ s = (2√A)/∜3
+       A = 1296 ⟹ s = 72/∜3 ≈ 54.7081(694...)
+
+       if the topmost point of this triangle is at (s/2, 0) in SVG
+       coordinates (i.e. y increases downward) then the leftmost and
+       rightmost points are at (0, v) and (s, v) where v = (s√3)/2;
+       with s = 72/∜3 then v ≈ 47.37866(4466...)
+      -->
+    <symbol id="▲" width="80" height="80" viewBox="0 0 80 80">
+      <polygon points="12.64592,63.68933 39.99999,16.31067 67.35408,63.68927"/>
+    </symbol>
+
+    <!--
+       the area of a regular upright pentagram with horizontal width w
+       (distance between the leftmost and rightmost star points) is
+       A = (w²/4)√(650 - 290√5) ⟹ w = (2√A)/∜(650 - 290√5)
+       A = 1296 ⟹ w = 72/∜(650 - 290√5) ≈ 64.62969(6637...)
+       using that w, i had inkscape calculate the pentagram points for me
+       by drawing five lines of exactly the right length, rotating them to
+       multiples of 72 degrees, arranging them into a pentagram, and then
+       chopping out the inner pentagon
+      -->
+    <symbol id="★" width="80" height="80" viewBox="0 0 80 80">
+      <polygon points="59.97167,70.73324 40.00010,56.22307 20.02832,70.73324
+                       27.65691,47.25491 7.68515,32.74487 32.37152,32.74487
+                       40.00000,9.26675 47.62842,32.74466 72.31485,32.74487
+                       52.34297,47.25496"/>
+    </symbol>
+
+    <!--
+       the wye consists of an equilateral triangle centered at the
+       origin with a square erected on each of its three sides.
+       if s is the length of one of the sides of the triangle
+       (or the squares) then the total area of the wye is
+       A = s²(3 + √3/4) ⟹ s = √A/√(3 + √3/4)
+       A = 1296 ⟹ s = 19.42964(1866...)
+       as with the pentagram, i drew lines of exactly the right length
+       in inkscape and arranged them into the shape
+    -->
+    <symbol id="𝗬" width="80" height="80" viewBox="0 0 80 80">
+      <polygon points="23.17344,17.01449 39.99999,26.72931 56.82657,17.01449
+                       66.54139,33.84105 49.71482,43.55586 49.71482,62.98551
+                       30.28517,62.98551 30.28517,43.55586 13.45861,33.84105"/>
+    </symbol>
+
+    <!-- these are stopgaps so we have enough for MCAM -->
+    <symbol id="✖" width="80" height="80" viewBox="0 0 80 80">
+      <path d="M 17.231601,28.615801 28.615801,17.231601 40,28.6158
+               51.384199,17.231601 62.768399,28.615801 51.3842,40
+               62.768399,51.384199 51.384199,62.768399 40,51.3842
+               28.615801,62.768399 17.231601,51.384199 28.6158,40 Z"/>
+    </symbol>
+
+    <symbol id="▼" width="80" height="80" viewBox="0 0 80 80">
+      <polygon points="12.64592,16.31067 39.99999,63.68933 67.35408,16.31073"/>
+    </symbol>
+
+    <symbol id="⅄" width="80" height="80" viewBox="0 0 80 80">
+      <path d="M 23.17344,62.98551 39.99999,53.27069 56.82657,62.98551
+               66.54139,46.15895 49.71482,36.44414 V 17.01449 H 30.28517
+               V 36.44414 L 13.45861,46.15895 Z"/>
+    </symbol>
+  </defs>
+  <g id="layer0" fill="none" stroke="#c4c" stroke-width="1">
+    <rect x="9.5" y="9.5" width="51" height="51"/>
+    <rect x="69.5" y="9.5" width="51" height="51"/>
+    <rect x="129.5" y="9.5" width="51" height="51"/>
+    <rect x="189.5" y="9.5" width="51" height="51"/>
+    <rect x="249.5" y="9.5" width="51" height="51"/>
+    <rect x="309.5" y="9.5" width="51" height="51"/>
+    <rect x="369.5" y="9.5" width="51" height="51"/>
+    <rect x="429.5" y="9.5" width="51" height="51"/>
+    <rect x="489.5" y="9.5" width="51" height="51"/>
+    <rect x="549.5" y="9.5" width="51" height="51"/>
+  </g>
+  <g id="layer1" fill="#000" stroke="none">
+    <use href="#■" x="10" y="10" width="50" height="50"/>
+    <use href="#⬤" x="70"  y="10" width="50" height="50"/>
+    <use href="#✚" x="130" y="10" width="50" height="50"/>
+    <use href="#♦"  x="190" y="10" width="50" height="50"/>
+    <use href="#▲" x="250" y="10" width="50" height="50"/>
+    <use href="#★" x="310" y="10" width="50" height="50"/>
+    <use href="#𝗬" x="370" y="10" width="50" height="50"/>
+    <use href="#✖" x="430" y="10" width="50" height="50"/>
+    <use href="#▼" x="490" y="10" width="50" height="50"/>
+    <use href="#⅄" x="550" y="10" width="50" height="50"/>
+  </g>
+</svg>

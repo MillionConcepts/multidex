@@ -73,9 +73,25 @@ export function push_nonnull(array, item) {
 
 /** Fetch URL and interpret the response as JSON. */
 export async function fetch_json(url) {
-    let resp = await fetch(url);
+    let resp = await fetch(url, { headers: { Accept: "application/json" } });
     if (!resp.ok) {
         throw new Error(`${resp.url}: ${resp.status} ${resp.statusText}`);
     }
     return await resp.json();
 }
+
+/** Fetch URL and interpret the response as an SVG document. */
+export async function fetch_svg(url) {
+    let resp = await fetch(url, { headers: { Accept: "image/svg+xml" } });
+    if (!resp.ok) {
+        throw new Error(`${resp.url}: ${resp.status} ${resp.statusText}`);
+    }
+    return (new DOMParser()).parseFromString(
+        await resp.text(),
+        resp.headers.get("Content-Type") ?? "image/svg+xml"
+    );
+}
+
+// Local Variables:
+// js2-additional-externs: ("DOMParser")
+// End:

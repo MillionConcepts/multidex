@@ -11,7 +11,9 @@ import pyarrow as pa
 
 def cleanup(tbl: pa.Table, *, have_browse_images: bool) -> pa.Table:
     return decode_image_json(
-        drop_all_null_columns(tbl),
+        replace_string_nulls(
+            drop_all_null_columns(tbl)
+        ),
         have_browse_images = have_browse_images,
     )
 
@@ -29,6 +31,51 @@ def drop_all_null_columns(tbl: pa.Table) -> pa.Table:
         if col.null_count == col.length():
             null_columns.append(name)
     return tbl.drop_columns(null_columns)
+
+
+def replace_string_nulls_in_col(col: pa.ChunkedArray) -> pa.ChunkedArray:
+    """
+    Return (a copy of) 'col' with all of its null values replaced
+    with the string "<unspecified>".  If "<unspecified>" is already in
+    the column, the nulls are mapped to "<unspecified-2"> (and so on
+    until we hit on something that's not already present).
+
+    If 'col' is not a string column, or if it has no null elements,
+    returns 'col' unmodified.
+
+    """
+    if col.null_count == 0 or not pa.types.is_string(col.type):
+        return col
+
+    values = frozenset(col.unique().to_pylist())
+    substitute = "<unspecified>"
+    ctr = 1
+    # this loop must eventually terminate, because there are a finite
+    # number of strings in `values`
+    while substitute in values:
+        ctr += 1
+        substitute = f"<unspecified-{ctr}>"
+
+    return col.fill_null(substitute)
+
+
+def replace_string_nulls(tbl: pa.Table) -> pa.Table:
+    """
+    Return (a copy of) 'tbl' with all the string columns run through
+    replace_string_nulls_in_col.
+    """
+    for i in range(tbl.num_columns):
+        col = tbl.column(i)
+        # this check intentionally duplicates a check in
+        # replace_string_nulls_in_col, so that we don't bother
+        # calling set_column() when we know replace_string_nulls_in_col
+        # won't make any changes
+        if col.null_count > 0 and pa.types.is_string(col.type):
+            tbl = tbl.set_column(
+                i, tbl.schema.field(i),
+                replace_string_nulls_in_col(col)
+            )
+    return tbl
 
 
 def decode_image_json(tbl: pa.Table, *, have_browse_images: bool) -> pa.Table:

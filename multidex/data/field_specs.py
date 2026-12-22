@@ -26,16 +26,26 @@ ASDF_PHOT_COLS = [
 #  something like that
 REDUCTION_OP_FIELDS = ("PCA",)
 
+# metadata fields we should treat as providing an identifier for the
+# observation or a small group of observations; these aren't useful to
+# present as _either_ qualitative or quantitative axes of the main
+# plot, but we may want to surface them in popovers or table view.
+IDENTIFYING_METADATA_FIELDS = (
+    "id",        # this is the unique row identifier
+    "filename",  # the input filename for an observation cluster
+    "name",      # human-assigned label for an observation cluster
+    "seq_id",    # derived from filename
+    "site",      # location (may have several clusters)
+)
+
 # metadata fields we should treat as qualitative / categorical
 QUALITATIVE_METADATA_FIELDS = (
     "analysis_name",
     "color",
     "compression",
     "distance",
-    "drive",
     "feature",
     "feature_subtype",
-    "filename",
     "float",
     "formation",
     "grain_size",
@@ -46,15 +56,12 @@ QUALITATIVE_METADATA_FIELDS = (
     "location",
     "member",
     "morphology",
-    "name",
     "notes",
     "outcrop",
     "pixl",
     "rock_class",
     "rock_surface",
     "scam",
-    "seq_id",
-    "site",
     "soil_class",
     "soil_color",
     "soil_location",
@@ -83,6 +90,7 @@ QUALITATIVE_METADATA_FIELDS = (
 # metadata fields we should treat as quantitative / continuous
 QUANTITATIVE_METADATA_FIELDS = (
     "compression_quality",
+    "drive",
     "emission_angle",
     "exposure",
     "file_timestamp",
@@ -164,6 +172,7 @@ UNGRAPHABLE_FIELDS = ("color", "id", "seq_id", "name", "analysis_name", "target"
 
 # nothing below this point should need to be modified simply to add more fields
 class ValueType(Enum):
+    IDENT = "ident"
     QUAL  = "qual"
     QUANT = "quant"
 
@@ -190,6 +199,10 @@ class FieldProperties:
     def label(self) -> str:
         return self.field
 
+IDENTIFYING_METADATA_PROPERTIES = tuple(
+    FieldProperties(field = field, value_type = ValueType.IDENT)
+    for field in IDENTIFYING_METADATA_FIELDS
+)
 
 QUALITATIVE_METADATA_PROPERTIES = tuple(
     FieldProperties(field = field, value_type = ValueType.QUAL)
@@ -228,7 +241,9 @@ SPECTRUM_OP_PROPERTIES = (
 del spop
 
 METADATA_PROPERTIES = (
-    QUANTITATIVE_METADATA_PROPERTIES + QUALITATIVE_METADATA_PROPERTIES
+      IDENTIFYING_METADATA_PROPERTIES
+    + QUALITATIVE_METADATA_PROPERTIES
+    + QUANTITATIVE_METADATA_PROPERTIES
 )
 
 DYNAMIC_PROPERTIES = (

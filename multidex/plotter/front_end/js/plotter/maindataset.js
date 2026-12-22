@@ -1,7 +1,8 @@
 import { h } from "hscrpt";
-import { h_action_palette, h_selectable_palette } from "toolbar";
+import { h_action_palette, h_selectable_palette, h_labeled_knob } from "toolbar";
+import { MarkerScale, MAX_MARKERS } from "markers";
 import { h_circle } from "plotter/plotpane";
-import DataSet from "plotter/dataset";
+import { DataSet } from "plotter/dataset";
 import { set_attrs } from "js-utilz";
 
 const MIN = Math.min;
@@ -21,8 +22,9 @@ export class MainDataSet extends DataSet {
     constructor(colspecs, on_select_hook, on_axis_change_hook) {
         super();
 
-        let avail_columns = { qual: [], quant: [] };
-        let columns = { x: null, y: null, m: null, id: null };
+        let avail_columns = { ident: [], qual: [], quant: [] };
+        let qual_unique = {};
+        let columns = { x: null, y: null, shape: null, id: null };
         for (let [col, spec] of Object.entries(colspecs)) {
             // we do this because there might not *be* an "id" column
             // (although there are probably going to be problems if there
@@ -36,9 +38,19 @@ export class MainDataSet extends DataSet {
                 continue;
             }
 
+            // for now, exclude qualitative columns that we don't have
+            // enough shapes for
+            if (spec.type === "qual" && spec.unique.length > MAX_MARKERS) {
+                continue;
+            }
+
             avail_columns[spec.type].push(col);
+            if (spec.type === "qual") {
+                qual_unique[col] = spec.unique;
+            }
         }
         this.avail_columns = avail_columns;
+        this.qual_unique = qual_unique;
 
         // Use the first available quantitative meta column as the default X
         // axis and the second as the default Y axis.  But don't pick "sol"
@@ -60,10 +72,21 @@ export class MainDataSet extends DataSet {
 
         // Use the first available qualitative meta column as the default
         // marker axis.
-        columns.m = avail_columns.qual[0] ?? "";
+        columns.shape = avail_columns.qual[0] ?? "";
+
+        this.marker_size = 15;  // for now
+        this.shaper = new MarkerScale(
+            "main-shapes",
+            this.qual_unique[columns.shape],
+            {
+                class: "obs-point",
+                width: this.marker_size,
+                height: this.marker_size,
+            }
+        );
 
         this.columns = columns;
-        this.filtered = { x: [], y: [], m: [], id: [] };
+        this.filtered = { x: [], y: [], shape: [], id: [] };
         this.on_select_hook =
             on_select_hook ?? ((ignore) => undefined);
         this.on_axis_change_hook =
@@ -72,7 +95,7 @@ export class MainDataSet extends DataSet {
 
     clear_data() {
         super.clear_data();
-        this.filtered = { x: [], y: [], m: [], id: [] };
+        this.filtered = { x: [], y: [], shape: [], id: [] };
     }
 
     query_for_data(params) {
@@ -91,17 +114,17 @@ export class MainDataSet extends DataSet {
     find_data_limits() {
         let x = this.data[this.columns.x];
         let y = this.data[this.columns.y];
-        let m = this.data[this.columns.m];
+        let shape = this.data[this.columns.shape];
         let id = this.data[this.columns.id];
 
-        let f = { x: [], y: [], m: [], id: [] };
+        let f = { x: [], y: [], shape: [], id: [] };
 
         let xmin = Infinity;
         let ymin = Infinity;
         let xmax = -Infinity;
         let ymax = -Infinity;
-        for (let i = 0; i < MAX(x.length, y.length, m.length); i++) {
-            if (x[i] == null || y[i] == null || m[i] == null || id[i] == null
+        for (let i = 0; i < MAX(x.length, y.length, shape.length); i++) {
+            if (x[i] == null || y[i] == null || shape[i] == null || id[i] == null
                 || ISNAN(x[i]) || ISNAN(y[i])) {
                 continue;
             }
@@ -112,7 +135,7 @@ export class MainDataSet extends DataSet {
 
             f.x.push(x[i]);
             f.y.push(y[i]);
-            f.m.push(m[i]);
+            f.shape.push(shape[i]);
             f.id.push(id[i]);
         }
 
@@ -123,27 +146,33 @@ export class MainDataSet extends DataSet {
         };
     }
 
+    augment_defs() {
+        return this.shaper.symbol_defs();
+    }
+
     represent_data() {
-        let { x, y, m, id } = this.filtered;
+        let { x, y, shape, id } = this.filtered;
         if (x.length != y.length
-            || x.length != m.length
+            || x.length != shape.length
             || x.length != id.length)
             throw new Error([
                 "length mismatch",
                 `${this.columns.x}[${x.length}]`,
                 `${this.columns.y}[${y.length}]`,
-                `${this.columns.m}[${m.length}]`,
+                `${this.columns.shape}[${shape.length}]`,
                 `${this.columns.id}[${id.length}]`,
             ].join(", "));
 
         let points = [];
         for (let i = 0; i < x.length; i++) {
-            points.push(h_circle("obs-point", {
-                "data-x": x[i],
-                "data-y": y[i],
-                "data-m": m[i],
-                "data-id": id[i],
-            }));
+            points.push(this.shaper.marker(
+                shape[i],
+                {
+                    "data-x": x[i],
+                    "data-y": y[i],
+                    "data-id": id[i],
+                }
+            ));
         }
         return points;
     }
@@ -153,9 +182,11 @@ export class MainDataSet extends DataSet {
         let y_scale = this.scales.y;
         // TODO: marker scale
         for (let point of plot.getElementsByClassName("obs-point")) {
+            let cx = x_scale(point.dataset.x);
+            let cy = y_scale(point.dataset.y);
             set_attrs(point, {
-                cx: x_scale(point.dataset.x),
-                cy: y_scale(point.dataset.y),
+                x: cx - this.marker_size/2,
+                y: cy - this.marker_size/2,
             });
         }
     }
@@ -182,13 +213,7 @@ export class MainDataSet extends DataSet {
         return [
             this.#axis_selector("x", true),
             this.#axis_selector("y", true),
-            h("fieldset", [
-                h("legend", ["Markers"]),
-                this.#axis_selector("m", false),
-                this.#palette_selector(),
-                this.#shape_selector(),
-                this.#opacity_selector(),
-            ]),
+            this.#marker_controls(),
             h_selectable_palette(["select-one", "zoom-box", "pan"]),
             h_action_palette(["zoom-plus", "zoom-minus", "autoscale"]),
         ];
@@ -235,7 +260,7 @@ export class MainDataSet extends DataSet {
                 "id": select_id,
                 "onchange": (e) => this.#axis_selector_onchange(axis, e),
             },
-            this.avail_columns[axis === "m" ? "qual" : "quant"]
+            this.avail_columns[axis === "shape" ? "qual" : "quant"]
                 .map((col) => {
                     let attrs = { value: col };
                     if (col == this.columns[axis]) {
@@ -252,64 +277,55 @@ export class MainDataSet extends DataSet {
         return h("div", { "class": "labeled-menu", }, label, select);
     }
 
-    // Generate a control for selecting the color palette for the markers.
-    #palette_selector() {
-        let select_id = "palette-menu-main";
-        let select = h(
-            "select",
-            {
-                "class": "plot-menu",
-                "id": select_id,
-            },
-            [ "Set1", "Set2", "Set3",
-              "Pastel1", "Pastel2",
-              "Dark2", "Accent", "Paired"
-            ].map(
-                (pal) => h("option", { value: pal }, [ pal ])
-            )
-        );
-        let label = h(
-            "label", { "for": select_id }, [ `Color palette: ` ]
-        );
-        return h("div", { "class": "labeled-menu mock", }, label, select);
-    }
-    #shape_selector() {
-        let select_id = "shape-menu-main";
-        let select = h(
-            "select",
-            {
-                "class": "plot-menu",
-                "id": select_id,
-            },
-            [
-                "circle", "square", "triangle up", "triangle down",
-                "diamond", "star", "plus", "x", "asterisk",
-            ].map(
-                (pal) => h("option", { value: pal }, [ pal ])
-            )
-        );
-        let label = h(
-            "label", { "for": select_id }, [ `Shape: ` ]
-        );
-        return h("div", { "class": "labeled-menu mock", }, label, select);
-    }
-    #opacity_selector() {
-        let field_id = "opacity-control-main";
-        let field = h(
-            "input",
-            {
-                "class": "plot-menu",
-                "id": field_id,
-                "type": "range",
-                "value": 100,
-                "min": 0,
-                "max": 100,
-            },
-        );
-        let label = h(
-            "label", { "for": field_id }, [ `Opacity: ` ]
-        );
-        return h("div", { "class": "labeled-menu mock", }, label, field);
+    // Generate controls for marker aesthetics.
+    #marker_controls() {
+        // for now we just let you set fill color, shape, size, and
+        // opacity to fixed values
+        // const fill_id = "marker-fill-main";
+        // const shape_id = "marker-shape-main";
+        // const size_id = "marker-size-main";
+        // const opacity_id = "marker-opacity-id";
+
+        // const fill_change = (e) => {
+        // };
+        // const shape_change = (e) => {
+        // };
+        // const size_change = (e) => {
+        // };
+        // const opacity_change = (e) => {
+        // };
+
+        return h("fieldset", [
+            h("legend", ["Markers"]),
+            this.#axis_selector("shape", false),
+            // h_labeled_knob(
+            //     "marker-fill-main", "Fill:",
+            //     h("select", {class: "plot-menu", onchange: fill_change}, [
+            //         "blue", "yellow", "red", "light blue", "pink", "green"
+            //     ].map(
+            //         (color) => h("option",
+            //                      { value: color.replace(/\s+/g, "") },
+            //                      [ color ])
+            //     ))),
+            // h_labeled_knob(
+            //     "marker-shape-main", "Shape:",
+            //     h("select", {class: "plot-menu", onchange: shape_change}, [
+            //         "circle", "square", "triangle up", "triangle down",
+            //         "diamond", "star", "plus", "x", "asterisk",
+            //     ].map(
+            //         (shape) => h("option", { value: shape }, [ shape ])
+            //     ))),
+            // h_labeled_knob(
+            //     "marker-size-main", "Size:",
+            //     h("input", { "type": "range", "min": 2, "max": 15,
+            //                  "value": 4 })
+            // ),
+            // h_labeled_knob(
+            //     "marker-size-main", "Opacity:",
+            //     h("input",
+            //       { "type": "range", "min": 1, "max": 100, "value": 100 })
+            // ),
+        ]);
     }
 
     // Event handler called when the column for AXIS is changed.
@@ -326,6 +342,17 @@ export class MainDataSet extends DataSet {
             }
         }
         this.columns[axis] = value;
+        if (axis === "shape") {
+            this.shaper = new MarkerScale(
+                "main-shapes",
+                this.qual_unique[value],
+                {
+                    class: "obs-point",
+                    width: 15,
+                    height: 15,
+                }
+            );
+        }
         this.on_axis_change_hook(axis, value);
     }
 }

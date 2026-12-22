@@ -140,6 +140,14 @@ export class DataSet {
         // by default, do nothing
     }
 
+    /** Called every time the plot needs to be reconstructed; return
+     *  a list of elements to be injected into the SVG <defs> element.
+     */
+    augment_defs() {
+        // by default, no extra definitions
+        return [];
+    }
+
     /** Called when one or more points of your data set become
      *  selected.  (If your pane never selects anything, you don't
      *  need to implement this method.)  PLOT is the DOM node for
