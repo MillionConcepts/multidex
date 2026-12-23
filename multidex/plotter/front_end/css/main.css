@@ -245,7 +245,7 @@ body.mockups-visible .mock { visibility: visible; }
     cursor: grabbing;
 }
 
-text {
+text.axis-label, text.tick-label {
     text-anchor: middle;
     dominant-baseline: central;
     font-size: 18px;
@@ -333,7 +333,16 @@ g.rl-magenta { --rl-group-color: #f781bf }
 g.rl-orange  { --rl-group-color: #ff7f00 }
 g.rl-purple  { --rl-group-color: #984ea3 }
 
-
+/* main plot legends */
+.legend-background {
+    fill: antiquewhite;
+    fill-opacity: 50%;
+    stroke: none;
+}
+.legend-marker-background {
+    fill: none;
+    stroke: none;
+}
 
 /* browse images */
 .browse-image-container {

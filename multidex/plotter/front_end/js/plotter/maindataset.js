@@ -175,6 +175,10 @@ export class MainDataSet extends DataSet {
                 }
             ));
         }
+        // for now we shove the shape legend in as if it were a point
+        points.push(this.shaper.h_legend({
+            title: this.columns.shape
+        }));
         return points;
     }
 
@@ -194,6 +198,16 @@ export class MainDataSet extends DataSet {
                 height: this.marker_size,
             });
         }
+
+        let legend = plot.querySelector(":scope .legend");
+        let bounds = plot.querySelector("#main-plot-data-bounds > rect");
+        // TODO: this puts the legend in the upper left hand corner of the
+        // main plot with no way to move it.  Make it draggable, and make it
+        // possible to move it outside the plot area.
+        MarkerScale.place_legend(legend, {
+            x: bounds.x.animVal.value + 5,
+            y: bounds.y.animVal.value + 5,
+        });
     }
 
     select_points(plot, points) {
