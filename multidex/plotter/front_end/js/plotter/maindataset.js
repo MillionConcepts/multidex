@@ -74,23 +74,24 @@ export class MainDataSet extends DataSet {
         // marker axis.
         columns.shape = avail_columns.qual[0] ?? "";
 
-        this.marker_size = 15;  // for now
-        this.shaper = new MarkerScale(
-            "main-shapes",
-            this.qual_unique[columns.shape],
-            {
-                class: "obs-point",
-                width: this.marker_size,
-                height: this.marker_size,
-            }
-        );
-
         this.columns = columns;
         this.filtered = { x: [], y: [], shape: [], id: [] };
         this.on_select_hook =
             on_select_hook ?? ((ignore) => undefined);
         this.on_axis_change_hook =
             on_axis_change_hook ?? ((...ignore) => undefined);
+
+        // for the marker size and opacity sliders
+        this.marker_size = 20;
+        this.marker_opacity = 100;
+        this.plot_element = null;
+        this.shaper = new MarkerScale(
+            "main-shapes",
+            this.qual_unique[columns.shape],
+            {
+                class: "obs-point",
+            }
+        );
     }
 
     clear_data() {
@@ -178,15 +179,19 @@ export class MainDataSet extends DataSet {
     }
 
     place_data(plot) {
+        this.plot_element = plot;
+        this.plot_element.style.setProperty("--obs-point-opacity",
+                                            `${this.marker_opacity}%`);
         let x_scale = this.scales.x;
         let y_scale = this.scales.y;
-        // TODO: marker scale
         for (let point of plot.getElementsByClassName("obs-point")) {
             let cx = x_scale(point.dataset.x);
             let cy = y_scale(point.dataset.y);
             set_attrs(point, {
                 x: cx - this.marker_size/2,
                 y: cy - this.marker_size/2,
+                width: this.marker_size,
+                height: this.marker_size,
             });
         }
     }
@@ -283,17 +288,28 @@ export class MainDataSet extends DataSet {
         // opacity to fixed values
         // const fill_id = "marker-fill-main";
         // const shape_id = "marker-shape-main";
-        // const size_id = "marker-size-main";
-        // const opacity_id = "marker-opacity-id";
+        const size_id = "marker-size-main";
+        const opacity_id = "marker-opacity-id";
 
         // const fill_change = (e) => {
         // };
         // const shape_change = (e) => {
         // };
-        // const size_change = (e) => {
-        // };
-        // const opacity_change = (e) => {
-        // };
+        const size_change = (e) => {
+            this.marker_size = +e.target.value;
+            if (this.plot_element != null) {
+                // changing the size requires us to re-place all the elements,
+                // because of browsers not completely implementing SVG 2
+                this.place_data(this.plot_element);
+            }
+        };
+        const opacity_change = (e) => {
+            this.marker_opacity = +e.target.value;
+            if (this.plot_element != null) {
+                this.plot_element.style.setProperty("--obs-point-opacity",
+                                                    `${this.marker_opacity}%`);
+            }
+        };
 
         return h("fieldset", [
             h("legend", ["Markers"]),
@@ -315,16 +331,22 @@ export class MainDataSet extends DataSet {
             //     ].map(
             //         (shape) => h("option", { value: shape }, [ shape ])
             //     ))),
-            // h_labeled_knob(
-            //     "marker-size-main", "Size:",
-            //     h("input", { "type": "range", "min": 2, "max": 15,
-            //                  "value": 4 })
-            // ),
-            // h_labeled_knob(
-            //     "marker-size-main", "Opacity:",
-            //     h("input",
-            //       { "type": "range", "min": 1, "max": 100, "value": 100 })
-            // ),
+            h_labeled_knob(
+                "marker-size-main", "Size:",
+                h("input", {
+                    type: "range",
+                    min: 10, max: 80, value: 20,
+                    onchange: size_change,
+                })
+            ),
+            h_labeled_knob(
+                "marker-size-main", "Opacity:",
+                h("input", {
+                    type: "range",
+                    min: 1, max: 100, value: 100,
+                    onchange: opacity_change,
+                })
+            ),
         ]);
     }
 
@@ -348,8 +370,6 @@ export class MainDataSet extends DataSet {
                 this.qual_unique[value],
                 {
                     class: "obs-point",
-                    width: 15,
-                    height: 15,
                 }
             );
         }

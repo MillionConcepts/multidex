@@ -288,7 +288,12 @@ line.gridline-minor {
 }
 
 /* main plot data points */
-.obs-point             { fill: light-dark(#444, #bbb)   }
+.obs-point             {
+    width: var(--obs-point-size, 20px);
+    height: var(--obs-point-size, 20px);
+    fill: light-dark(#444, #bbb);
+    fill-opacity: var(--obs-point-opacity, 100%);
+}
 .obs-point.c-blue      { fill: var(--ts-norm-blue)      }
 .obs-point.c-yellow    { fill: var(--ts-norm-yellow)    }
 .obs-point.c-red       { fill: var(--ts-norm-red)       }
@@ -297,7 +302,7 @@ line.gridline-minor {
 .obs-point.c-green     { fill: var(--ts-norm-green)     }
 
 .obs-point.selected {
-    stroke-width: 3px;
+    stroke-width: 4px;
     stroke: light-dark(#bbb, #444);
 }
 .obs-point.selected.c-blue      { stroke: var(--ts-bright-yellow)    }
